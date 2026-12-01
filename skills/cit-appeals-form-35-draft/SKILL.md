@@ -1,13 +1,13 @@
 ---
 name: cit-appeals-form-35-draft
 description: Draft an appeal before the Commissioner of Income-tax (Appeals) on Form 35 under Rule 45 of the Income-tax Rules 1962. For an assessee aggrieved by an Assessing Officer's assessment order under Section 143(3) / Section 144 / reassessment order under Section 147 read with Section 148A / penalty order under Section 270A or Section 271 / TDS-default order under Section 201 / any other appealable order listed in Section 246A. Encodes the Section 246A appealable-orders catalogue, the Section 249 form-of-appeal-limitation-and-fee scheme, the Section 250 procedure-in-appeal framework, the Section 251 powers of CIT(A), and the Faceless Appeal Scheme 2021 read with Section 250(6B). Auto-fires on "draft Form 35 CIT(A) appeal", "draft CIT(A) appeal", "draft income-tax appeal", "draft Section 246A appeal", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # CIT(Appeals) Form 35 Appeal Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -44,7 +44,7 @@ mandatory_enclosures:
   - third_party_confirmations_where_applicable
   - bank_statements_where_applicable
   - demand_notice_under_section_156
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
 accompanying_applications:
   - "Application for stay of demand under Section 220(6) of the Income-tax Act 1961 (first instance before the AO; escalated to PCIT / CIT and to the CIT(A) on refusal)"
   - "Application for condonation of delay under Section 249(3) where appeal is preferred beyond 30 days from the date of service of order"
@@ -70,7 +70,7 @@ The Drafter identifies the appealable order under Section 246A by reference to:
 - Section 270A / 271 / 271AAA / 271AAB / 272A penalty orders
 - Section 158BC / 158BD search-assessment orders (legacy)
 
-## Statement of Facts (clause 8 of Form 35)
+## Statement of Facts (Form 35 under Rule 45)
 
 For Form 35, the Statement of Facts is a dedicated block. The Drafter populates it from `case-facts.md` with numbered narrative paragraphs covering: filing of return → notices issued by AO → replies filed → show-cause issued → reply to show-cause → assessment order with the AO's reasoning summary → demand notice → cause of action.
 

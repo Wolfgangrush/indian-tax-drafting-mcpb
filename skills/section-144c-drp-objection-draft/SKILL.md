@@ -1,13 +1,13 @@
 ---
 name: section-144c-drp-objection-draft
 description: Draft an objection before the Dispute Resolution Panel under Section 144C of the Income-tax Act 1961 against a draft assessment order in a transfer-pricing / international-tax case. For an eligible assessee (any person in whose case Transfer Pricing variation has been proposed under Section 92CA(3), OR a non-resident not being a company / foreign company) in receipt of a draft assessment order under Section 144C(1) — files objection before the DRP within 30 days. Encodes the Section 144C eligible-assessee framework, the Section 144C(1) draft-assessment-order requirement, the Section 144C(2) 30-day window, the Section 144C(5) DRP-issue-of-direction power, the Section 144C(13) AO-bound-by-DRP-direction discipline, the Section 92CA TPO reference framework, the Rule 44CA procedural framework, the Form 35A statutory layout, and the binding-direction principle. Auto-fires on "draft DRP objection Section 144C", "draft DRP Form 35A", "draft transfer pricing DRP", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Section 144C DRP Objection (Form 35A) Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -53,7 +53,7 @@ mandatory_enclosures:
   - copies_of_relevant_dtaa_text
   - copies_of_assessees_submissions_filed_before_ao_tpo
   - relevant_judicial_authorities_pdfs_relied_upon
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
 accompanying_applications:
   - "Application for personal hearing — included in the prayer above; under Section 144C(7), DRP may permit personal hearing"
   - "Application for stay of demand pending DRP disposal — typically Section 144C(4) bars finalisation of assessment until DRP direction, so no separate stay is required at this stage; the Assessee may, however, seek stay of any consequential proceedings"

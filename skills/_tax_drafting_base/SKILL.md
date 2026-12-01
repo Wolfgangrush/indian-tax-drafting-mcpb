@@ -1,7 +1,7 @@
 ---
 name: _tax_drafting_base
-description: Universal Indian direct-tax pleading skeleton. Shared base for all 10 case-type drafting skills. Holds the standard structure (Form identifier + Rule reference -> Descriptive title -> Particulars block -> Statement of Facts where applicable -> Grounds of Appeal -> Relief Claimed -> Verification -> Signature block -> Procedural endnotes -> Enclosures -> Accompanying applications), the Income-tax Act 1961 + Income-tax Rules 1962 + ITAT Rules 1963 + Faceless Schemes statutory authority stack, the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A / Rule 17A, Form 35A / Rule 44CA), the assessment-year vs financial-year discipline, the limitation discipline, and the Finance Act 2021 reassessment overhaul (Section 148A) cross-reference. NOT invoked directly — extended by every case-type skill in this plugin.
-allowed-tools: Read
+description: Universal Indian direct-tax pleading skeleton. Shared base for all 10 case-type drafting skills. Holds the standard structure (Form identifier + Rule reference -> Descriptive title -> Particulars block -> Statement of Facts where applicable -> Grounds of Appeal -> Relief Claimed -> Verification -> Signature block -> Procedural endnotes -> Enclosures -> Accompanying applications), the Income-tax Act 1961 + Income-tax Rules 1962 + ITAT Rules 1963 + Faceless Schemes statutory authority stack, the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A & Form 10AB / Rule 17A, Form 35A / Rule 44CA), the assessment-year vs financial-year discipline, the limitation discipline, and the Finance Act 2021 / Finance (No. 2) Act 2024 reassessment (Section 148A) cross-reference. NOT invoked directly — loaded via get_pleading_base().
+allowed-tools: get_pleading_base, read_case_folder
 ---
 
 # `_tax_drafting_base` — universal Indian direct-tax pleading skeleton
@@ -22,44 +22,59 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
 2. DESCRIPTIVE TITLE
    {{case_type.descriptive_title}}
 
-3. PARTICULARS BLOCK (statutorily prescribed for each Form)
-   For Form 35:
-     1. Name and address of the appellant
-     2. Permanent Account Number
-     3. Aadhaar-linked-PAN status
-     4. Assessment Year in connection with which the appeal is preferred
-     5. Designation of the Officer passing the order appealed against
-     6. Address of the Officer
-     7. Section and sub-section of the Income-tax Act under which the order
-        appealed against was passed
-     8. Date of order appealed against
-     9. Date of service of the order appealed against
-     10. Document Identification Number (DIN) of the order appealed against
-     11. Total income assessed
-     12. Total tax including surcharge and cess
-     13. Amount of addition / disallowance challenged
-     14. Amount of penalty (if applicable)
-     15. Demand under Section 156
-     16. Whether tax determined in the order has been paid (Yes / No / Part)
-     17. Section under which appeal is preferred
-     18. Authorised Representative particulars (Name / Enrolment / Vakalatnama)
+3. PARTICULARS BLOCK (statutorily prescribed field schedules; verify against current notified Income-tax Portal schema before filing)
+   For Form 35 (Rule 45 of the Income-tax Rules 1962):
+     Personal / Appellant Information:
+       - Name and PAN / TAN of the appellant
+       - Address (Flat/Door/Block No., Premises/Building, Road/Street, Area/Locality, Town/City/District, State, Country, Pin Code)
+       - Communication details (Phone/Mobile, Email address, electronic-notice consent)
+     Details of Order Appealed Against:
+       - Assessment Year (AY) / Financial Year (FY)
+       - Income-tax Authority / Assessing Officer / Valuation Officer passing the order
+       - Section and sub-section under which order was passed
+       - Date of order and Date of service of order / demand notice
+       - Document Identification Number (DIN) of the order appealed against
+     Pending Appeals Information:
+       - Whether any appeal for any other AY/FY is pending with CIT(A); if yes, details of CIT(A), appeal no., filing date, AY/FY, authority, section, and order date
+     Appeal Details & Tax Position:
+       - Section and clause/sub-section under which appeal is preferred (Section 246A)
+       - Amount of income assessed, total addition/disallowance, amount disputed in appeal, and disputed demand under Section 156
+       - Pre-requisite tax payment (whether tax due on returned income has been paid in full, or advance tax where no return filed, with payment dates/amounts)
+       - Appeal fee details (BSR code, date of payment, serial number, amount under Section 249(1))
+       - Authorised Representative particulars (Name / Enrolment / Letter of Authority or Power of Attorney under Section 288)
 
-   For Form 36 (ITAT):
-     Similar particulars adapted to ITAT — order of CIT(A) reference + date + DIN;
-     details of the Income-tax Authority passing the orders appealed against;
-     Section under which appeal is preferred (Section 253(1)(a) / (b) / (c) /
-     Section 253(2)).
+   For Form 36 (Rule 47(1) of the Income-tax Rules 1962 — ITAT):
+     Caption: In the Income-tax Appellate Tribunal; Appeal No.; Appellant vs Respondent (PAN/TAN, Address, Phone, Email)
+     Core Data Items:
+       1. Assessment Year in connection with which appeal is preferred
+       2. Total income declared by the assessee for that AY
+       3. Details of the order appealed against (CIT(A) / PCIT / CIT / AO pursuant to DRP): (a) Section & sub-section, (b) Date of order, (c) Date of service/communication, and DIN
+       4. Income-tax Authority passing the order appealed against
+       5. State and District in which the jurisdictional Assessing Officer is located
+       6. Section and sub-section under which the original order is passed
+       - Disputed amount & tax/penalty items (Total income computed by AO, total additions/disallowances, amount disputed in appeal, or penalty/other details)
+       - Section under which appeal is preferred (Section 253(1)(a) / (b) / (c) / (d) / Section 253(2))
+       - Appeal fee details (Section 253(6))
 
-   For Form 10A (Section 12A registration):
-     Particulars of the applicant trust / institution — Name, Date of creation,
-     Address, PAN, Authorised signatory, Status (trust / society / Section 8
-     company), Section under which application is made (provisional under
-     Section 12AB(1)(c) / regular under 12AB(1)(a)(i) / re-registration under
-     12AB(1)(b)).
+   For Form 10A / Form 10AB (Rule 17A of the Income-tax Rules 1962 — Section 12A / 12AB registration):
+     (Form 10A for provisional registration under Section 12AB(1)(c) and transition/migration under Section 12AB(1)(a)(i); Form 10AB for conversion of provisional registration to regular registration under Section 12AB(1)(b), renewal, and modification of objects)
+     Particulars of the applicant trust / institution:
+       - Name, Date of creation/incorporation, Constitution/Nature (Trust / Society / Section 8 Company) and registration details
+       - Address, Contact details, PAN, Authorised signatory
+       - Section and clause under which application is made (Section 12A(1)(ac)(i)–(vi) read with Section 12AB(1)(a)(i) / 12AB(1)(b) / 12AB(1)(c))
+       - Objects (Section 2(15)) and Statement of Activities
+       - Details of Trustees / Founders / Authors / Members (with PAN and address)
+       - Financial and ITR details (last 3 FYs where applicable) and existing registration details
 
-   For Form 35A (DRP):
-     Particulars adapted to DRP — Name, PAN, AY, AO designation, TPO designation,
-     DIN of draft assessment order.
+   For Form 35A (DRP objections under Section 144C / Rule 44CA reference; see Rule 4(1) of the Income-tax (Dispute Resolution Panel) Rules 2009):
+     1. Name and address of the eligible assessee
+     2. Permanent Account Number (PAN)
+     3. Assessment Year in connection with which the objection is filed
+     4. Assessing Officer passing the draft order of assessment (and TPO designation/order DIN where TP variation proposed)
+     5. Section and sub-section under which the draft order was sent
+     6. Date of service of the draft assessment order (and DIN)
+     7. Section and clause under which reference/eligibility arises (Section 144C(15)(b))
+     8. Detailed Annexure checklist for each objection (Ground of objection; Facts submitted to AO; Facts modified by AO with reasons/evidence; Legal arguments; Case laws relied upon)
 
    For open-form replies (Section 148A / Section 263 / Section 270A-271 /
    Section 201):
@@ -135,7 +150,8 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
      current notification)
    - Mandatory enclosures (certified copy of order appealed against with DIN;
      statement of facts; grounds of appeal; demand notice under Section 156
-     where applicable; Form 26 Vakalatnama or letter of authority)
+     where applicable; Letter of Authority / Power of Attorney under Section 288
+     (or Vakalatnama per High Court Rules for Section 260A))
    - Electronic filing instruction (where the Income-tax e-filing portal
      applies — Section 12A / Form 10A; Section 148A objection; Faceless
      Appeal Scheme 2021 filings)
@@ -151,7 +167,8 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
     Form 3CA / 3CB / 3CD where applicable; ledger extracts of disputed items;
     bank statements; confirmations from third parties; valuation reports;
     agreements / loan documents / sale deeds; demand notice under Section 156;
-    show-cause notices and replies; Form 26 Vakalatnama / letter of authority.)
+    show-cause notices and replies; Letter of Authority / Power of Attorney under
+    Section 288 (or Vakalatnama per High Court Rules for Section 260A).)
 
 11. ACCOMPANYING APPLICATIONS (case-type-specific)
     Common examples:
@@ -193,7 +210,7 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
 | FORM NO. 35 | Rule 45 of the Income-tax Rules 1962 | CIT(A) appeal |
 | FORM NO. 36 | Rule 47(1) of the Income-tax Rules 1962 | ITAT appeal |
 | FORM NO. 36A | Rule 47(2) of the Income-tax Rules 1962 | ITAT cross-objection |
-| FORM NO. 10A | Rule 17A of the Income-tax Rules 1962 | Section 12A / 12AB registration |
+| FORM NO. 10A / 10AB | Rule 17A of the Income-tax Rules 1962 | Section 12A / 12AB registration (Form 10A: provisional / migration; Form 10AB: conversion under Section 12AB(1)(b) / renewal) |
 | FORM NO. 10G | Rule 11AA | Section 80G renewal |
 | FORM NO. 35A | Rule 44CA of the Income-tax Rules 1962 | DRP objection |
 | FORM NO. 13 | Rule 28 | Section 197 lower-deduction TDS certificate |
@@ -233,13 +250,13 @@ The Drafter pleads the post-Finance-Act-2021 regime by default; the Verifier fla
 
 ## Charitable-trust registration regime — Section 12AB discipline (Finance Act 2020)
 
-Post-Finance-Act-2020 (operative 01-04-2021), the charitable-trust registration regime under Section 12AA was replaced by Section 12AB. Every existing Section 12A / 12AA registered trust required to re-apply under Form 10A within the prescribed window (extended multiple times by CBDT).
+Post-Finance-Act-2020 (operative 01-04-2021), the charitable-trust registration regime under Section 12AA was replaced by Section 12AB. Under Rule 17A of the Income-tax Rules 1962:
 
-- **Section 12AB(1)(a)(i)** — regular registration on application by an existing registered trust
-- **Section 12AB(1)(b)** — re-registration on conversion of provisional registration
-- **Section 12AB(1)(c)** — provisional registration for a newly formed trust
+- **Section 12AB(1)(a)(i)** — regular registration on application by an existing registered trust (Form 10A for transition/migration; Form 10AB for renewal)
+- **Section 12AB(1)(b)** — regular registration on conversion of provisional registration (filed on **Form 10AB** under Rule 17A)
+- **Section 12AB(1)(c)** — provisional registration for a newly formed trust (filed on **Form 10A** under Rule 17A)
 
-The Drafter pleads the post-Finance-Act-2020 regime by default for any new Form 10A.
+The Drafter pleads the post-Finance-Act-2020 regime by default and selects Form 10A vs Form 10AB based on the registration track in `case-config.md`.
 
 ## Penalty regime — Section 270A vs Section 271(1)(c) discipline
 

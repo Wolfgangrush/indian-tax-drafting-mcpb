@@ -1,13 +1,13 @@
 ---
 name: section-264-revision-application-draft
 description: Draft a taxpayer-initiated application for revision before the Principal Commissioner / Commissioner of Income-tax under Section 264 of the Income-tax Act 1961. For an assessee aggrieved by an order of the Assessing Officer who elects the Section 264 revisional remedy in lieu of the Section 246A appellate remedy (e.g. where the appellate remedy is barred by limitation or where the issue is purely on a question of law and the assessee prefers the lighter revisional remedy). Encodes the Section 264 statutory framework, the Section 264(3) one-year limitation, the Section 264(4) bar on revision where the order is the subject of an appeal pending or disposed of, the Section 264 powers to revise in favour of the assessee, and the strategic comparison with Section 246A appeal. Auto-fires on "draft Section 264 revision", "draft Section 264 application", "draft revision application to CIT", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Section 264 Revision Application Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -42,19 +42,19 @@ mandatory_enclosures:
   - documentary_evidence_supporting_the_grounds_of_revision
   - copy_of_demand_notice_under_section_156
   - copy_of_challan_evidencing_payment_of_tax_demanded_or_application_for_stay_under_section_220_6
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
   - judicial_authorities_pdfs_relied_upon
 accompanying_applications:
   - "Application for stay of demand under Section 220(6) pending disposal of the revision"
   - "Application for condonation of delay (where the revision application is filed beyond the one-year limitation under Section 264(3); the PCIT / CIT has discretion under the third proviso to Section 264(3) to admit beyond the period on sufficient cause)"
   - "Application for personal hearing — included in the prayer above"
-filing_fee: "Fixed fee under Section 264(7) — currently ₹500 (verify against current notification). The Drafter reflects the fee with the verify-against-current-notification flag."
+filing_fee: "Fixed fee under Section 264(5) — currently ₹500 (verify against current notification). The Drafter reflects the fee with the verify-against-current-notification flag."
 limitation: "Section 264(3) of the Income-tax Act 1961 — within 1 year from the date on which the order sought to be revised was communicated to the Applicant. The PCIT / CIT has discretion to admit the application beyond the 1-year period on sufficient cause."
 ```
 
 ## Section 264 statutory framework
 
-Section 264 vests the PCIT / CIT with revisional jurisdiction at the **instance of the assessee**, in respect of any order passed by an authority subordinate to the PCIT / CIT (not being an order passed under Section 263). The PCIT / CIT may, on application by the assessee, call for the record and pass such order as the circumstances justify, **subject to the condition that no order shall be passed prejudicial to the assessee** (Section 264(6)).
+Section 264 vests the PCIT / CIT with revisional jurisdiction at the **instance of the assessee**, in respect of any order passed by an authority subordinate to the PCIT / CIT (not being an order passed under Section 263). The PCIT / CIT may, on application by the assessee, call for the record and pass such order as the circumstances justify, **subject to the condition that no order shall be passed prejudicial to the assessee** (Section 264(1)).
 
 ## Section 264(4) bar — important
 
@@ -69,8 +69,8 @@ The Drafter's election under Section 264(4) is mandatory in every Section 264 ap
 | Feature | Section 246A appeal (CIT(A)) | Section 264 revision (PCIT / CIT) |
 |---|---|---|
 | Limitation | 30 days | 1 year |
-| Fee | Scaled per Section 249(1) | ₹500 fixed (verify) |
-| Power to enhance | Yes (CIT(A) may enhance) | No order prejudicial to assessee (Section 264(6)) |
+| Fee | Scaled per Section 249(1) | ₹500 fixed (Section 264(5); verify) |
+| Power to enhance | Yes (CIT(A) may enhance) | No order prejudicial to assessee (Section 264(1)) |
 | Power to remand | Yes | Limited |
 | Personal hearing | Yes | Discretionary |
 | Onward appeal | ITAT under Section 253(1)(a) | Writ jurisdiction (no statutory appeal) |

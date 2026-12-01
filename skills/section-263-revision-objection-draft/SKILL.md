@@ -1,13 +1,13 @@
 ---
 name: section-263-revision-objection-draft
 description: Draft an objection to a Section 263 revision show-cause notice issued by the Principal Commissioner / Commissioner of Income-tax proposing to revise an Assessing Officer's order on the ground that it is erroneous in so far as it is prejudicial to the interests of the revenue. For an assessee in receipt of a Section 263 show-cause notice. Encodes the Section 263 statutory framework, the Malabar Industrial Co. Ltd. v. CIT (2000) 243 ITR 83 twin-condition doctrine (erroneous AND prejudicial to revenue — both must be satisfied), the CIT v. Max India Ltd. (2007) 295 ITR 282 one-of-two-views doctrine, the CIT v. Greenworld Corporation (2009) 314 ITR 81 substitution-of-view discipline, the Explanation 2 to Section 263 (deemed-erroneous categories), and the limitation under Section 263(2). Auto-fires on "draft Section 263 objection", "draft revision objection PCIT", "draft Malabar Industrial reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Section 263 Revision Show-Cause Objection Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -43,7 +43,7 @@ mandatory_enclosures:
   - copies_of_assessees_replies_to_ao_demonstrating_disclosure
   - copy_of_return_of_income_for_the_ay
   - copies_of_relevant_judicial_authorities_pdfs_relied_upon_principally_malabar_industrial_max_india_greenworld
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
 accompanying_applications:
   - "Application for personal hearing — included in the prayer above"
   - "Application for supply of material relied upon by the PCIT, where the show-cause notice fails to enclose underlying material"
@@ -88,4 +88,4 @@ No order of revision under Section 263 shall be made after the expiry of **two y
 
 ## Strategic note — reply vs writ vs ITAT appeal
 
-If the Section 263 order is adverse, the Assessee's appeal lies to the ITAT under Section 253(1)(b) [for orders of Commissioner] within 60 days. Writ relief against a vexatious Section 263 show-cause notice is rare and granted only where the notice is wholly without jurisdiction; the ordinary course is to engage on merits and, if adverse, to appeal.
+If the Section 263 order is adverse, the Assessee's appeal lies to the ITAT under Section 253(1)(c) within 60 days. Writ relief against a vexatious Section 263 show-cause notice is rare and granted only where the notice is wholly without jurisdiction; the ordinary course is to engage on merits and, if adverse, to appeal.

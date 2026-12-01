@@ -1,13 +1,13 @@
 ---
 name: section-201-tds-default-reply-draft
 description: Draft a reply to a Section 201 / 201(1A) TDS-default show-cause notice issued by the Assessing Officer (TDS). For a deductor alleged to have failed to deduct tax at source under the Section 194 family of provisions OR to have deducted but failed to deposit, and thereby deemed to be assessee-in-default under Section 201. Encodes the Section 200 duty-to-deposit framework, the Section 201 deemed-default framework, the Section 201(1A) interest framework, the Section 194 family of TDS provisions (194A interest / 194C contractor / 194H commission / 194I rent / 194J professional fees / 194Q purchase of goods etc.), the proviso to Section 201(1) deductee-side-paid-tax defence, the Section 271C penalty-for-failure-to-deduct framework, the Section 273B reasonable-cause discipline, the GE India Technology and Vodafone line on Section 195 non-resident TDS, and the public-domain CBDT TDS Circulars. Auto-fires on "draft Section 201 TDS reply", "draft TDS default reply", "draft 201(1A) reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Section 201 / 201(1A) TDS Default Reply Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -47,7 +47,7 @@ mandatory_enclosures:
   - relevant_dtaa_text_where_section_195_defence_invoked
   - tan_registration_certificate
   - relevant_judicial_authorities_pdfs_relied_upon
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
 accompanying_applications:
   - "Application for filing Form 26A certificate post-show-cause — Rule 31ACB of the Income-tax Rules 1962 procedure"
   - "Application for personal hearing — included in the prayer above"

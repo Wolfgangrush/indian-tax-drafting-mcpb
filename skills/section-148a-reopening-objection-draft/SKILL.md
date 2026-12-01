@@ -1,13 +1,13 @@
 ---
 name: section-148a-reopening-objection-draft
-description: Draft an objection to a Section 148A(b) show-cause notice issued under the Finance-Act-2021-overhauled reassessment regime. For an assessee in receipt of a show-cause notice from the Assessing Officer asking why a notice under Section 148 should not be issued. Encodes the Section 147 income-escaping-assessment framework, the Section 148 issue-of-notice procedure, the Section 148A four-stage procedure (148A(a) enquiry / 148A(b) show-cause / 148A(c) reply / 148A(d) order), the Section 149 time-limit framework (3 years / 6 years schemes), the Section 151 sanction-by-specified-authority framework, the Union of India v. Ashish Agarwal (4 May 2022) transitional discipline, and the post-Ashish-Agarwal High Court line. Auto-fires on "draft Section 148A objection", "draft reopening objection", "draft Section 148A(b) reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Draft an objection to a Section 148A show-cause notice under the post-01-04-2021 reassessment regime (distinguishing Finance Act 2021 pre-01-09-2024 notices and Finance (No. 2) Act 2024 post-01-09-2024 notices). For an assessee in receipt of a show-cause notice from the Assessing Officer asking why a notice under Section 148 should not be issued. Encodes the Section 147 income-escaping-assessment framework, the Section 148 issue-of-notice procedure, the Section 148A procedure, the Section 149 time-limit framework (3 years / 10 years under Finance Act 2021 pre-01-09-2024; 3 years / 5 years for Section 148A notice and 3 years 3 months / 5 years 3 months for Section 148 notice under Finance (No. 2) Act 2024 w.e.f. 01-09-2024), the Section 151 sanction-by-specified-authority framework, the Union of India v. Ashish Agarwal (4 May 2022) transitional discipline, and the post-Ashish-Agarwal High Court line. Auto-fires on "draft Section 148A objection", "draft reopening objection", "draft Section 148A(b) reply", and similar trigger phrases.
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
-# Section 148A(b) Show-Cause Objection Draft Skill
+# Section 148A Show-Cause Objection Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -24,7 +24,7 @@ statutory_opening: "This reply is filed by the Assessee under Section 148A(c) of
 ground_clauses:
   - "No information that meets the Explanation 1 to Section 148 standard — the Department has not placed before the Assessee any 'information which suggests that income chargeable to tax has escaped assessment' within the meaning of Explanation 1 to Section 148. The material relied upon in the show-cause notice consists of [analyse the material] which does not constitute 'information' within the statutory definition."
   - "Change of opinion — the reopening proceeds on a mere change of opinion on facts already disclosed by the Assessee in the return / assessment proceedings. Per the Supreme Court in CIT v. Kelvinator of India Ltd. (2010) 320 ITR 561 (decided under the un-amended Section 147 but the doctrine survives in post-amendment jurisprudence per the High Court line), reassessment cannot be a substitute for review."
-  - "Barred by limitation under Section 149 — the AY in question falls beyond the three-year window under Section 149(1)(a) AND does not satisfy the six-year window under Section 149(1)(b) (which requires the escaped income chargeable to tax to be represented in the form of an asset / expenditure / entry in books amounting to ₹50 lakh or more). The Department has not established that the income alleged to have escaped exceeds the ₹50 lakh threshold or is represented in the prescribed form."
+  - "Barred by limitation under Section 149 — the AY in question falls beyond the 3-year general window under Section 149(1)(a) AND does not satisfy the extended window under Section 149(1)(b) applicable to the date of the notice: (i) for pre-01-09-2024 notices under Finance Act 2021, up to 10 years where escaped income is ₹50 lakh or more represented in an asset / expenditure / entry in books (subject to the first proviso barring pre-01-04-2021 years already time-barred under pre-2021 Section 149(1)(b)); (ii) for notices issued on or after 01-09-2024 under Finance (No. 2) Act, 2024, 3 years (general) or 5 years (escaped income ≥ ₹50 lakh) for a Section 148A notice and 3 years and 3 months (general) or 5 years and 3 months (escaped income ≥ ₹50 lakh) for a Section 148 notice. The Department has not satisfied the statutory threshold or time-limit."
   - "Sanction defect under Section 151 — the sanction to issue the show-cause notice has not been obtained from the specified authority of appropriate rank (Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General — for cases where more than three years have elapsed from the end of the relevant AY). Absence of valid sanction renders the notice non-est."
   - "Ashish Agarwal transitional defect (where applicable) — where the show-cause notice originated as a pre-01-04-2021 Section 148 notice retrospectively converted to a Section 148A(b) notice per the Supreme Court's direction in Union of India v. Ashish Agarwal (4 May 2022), the Department has not complied with the directions of the Supreme Court — [specify defect: non-supply of material relied upon / non-grant of personal hearing / order under Section 148A(d) passed without considering the Assessee's reply / etc.]."
   - "Reasons-recorded defect — the reasons recorded for forming the belief that income has escaped assessment are vague / mechanical / non-application-of-mind / based on borrowed satisfaction from a search or survey on a third party without independent application of mind."
@@ -41,7 +41,7 @@ mandatory_enclosures:
   - copy_of_return_of_income_for_the_relevant_ay
   - copy_of_assessment_order_under_section_143_3_or_intimation_under_section_143_1_where_applicable
   - documentary_evidence_rebutting_the_material_relied_upon_in_the_show_cause
-  - copy_of_form_26_vakalatnama_or_letter_of_authority
+  - copy_of_letter_of_authority_or_power_of_attorney_under_section_288
   - any_communications_made_to_the_ao_in_response_to_earlier_section_148a_a_enquiry_if_any
   - relevant_judicial_authorities_pdfs_relied_upon
 accompanying_applications:
@@ -76,15 +76,21 @@ If the Section 148A(d) order holds it is a fit case, the AO then issues the noti
 
 Post-*Ashish Agarwal* High Court line (Allahabad / Delhi / Bombay / Calcutta / Gujarat / Madras) — the contours of the transitional regime, the *Ashish Agarwal* + *Rajeev Bansal* (Supreme Court, 03-10-2024) framework on TOLA 2020 limitation overlap.
 
-## Section 149 — limitation map
+## Section 149 — limitation map (pre-01-09-2024 vs post-01-09-2024)
 
-- **3 years (general)** — Section 149(1)(a) — from end of the relevant AY
-- **6 years** — Section 149(1)(b) — from end of the relevant AY, ONLY where the income chargeable to tax which has escaped assessment AND is represented in the form of an asset / expenditure in respect of a transaction OR an entry in the books of account amounts to or is likely to amount to ₹50 lakh or more
-- **No notice beyond the above** unless under Section 149(1)(c) for cases of overseas-asset-related income escape
+Select the applicable regime based on the date of issuance of the notice in `case-config.md`:
+
+- **Pre-01-09-2024 regime (Finance Act, 2021):**
+  - **3 years (general)** — Section 149(1)(a) — from end of the relevant AY
+  - **10 years (extended)** — Section 149(1)(b) — from end of the relevant AY, ONLY where the AO has books of account, documents, or evidence revealing that income chargeable to tax represented in the form of an asset / expenditure in respect of a transaction / entry in the books of account amounts to or is likely to amount to ₹50 lakh or more (subject to the first proviso and *Ashish Agarwal* / *Rajeev Bansal* TOLA principles)
+- **Post-01-09-2024 regime (Finance (No. 2) Act, 2024, w.e.f. 01-09-2024):**
+  - **Section 148A show-cause notice:** capped at **3 years** (general) or **5 years** (where escaped income amounts to or is likely to amount to ₹50 lakh or more) from the end of the relevant AY
+  - **Section 148 reassessment notice:** capped at **3 years and 3 months** (general) or **5 years and 3 months** (where escaped income ≥ ₹50 lakh) from the end of the relevant AY
+  - Note also that Finance (No. 2) Act, 2024 restructured Section 148A itself (omitting the separate mandatory Section 148A(a) pre-notice enquiry stage) and aligned Section 151 sanction accordingly.
 
 ## Section 151 — sanction
 
-- **Up to 3 years from end of AY** — sanction by Principal Commissioner / Principal Director / Commissioner / Director
-- **Beyond 3 years from end of AY** — sanction by Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General
+- **Pre-01-09-2024 regime (Finance Act, 2021):** Up to 3 years from end of AY — Principal Commissioner / Principal Director / Commissioner / Director; beyond 3 years — Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General.
+- **Post-01-09-2024 regime (Finance (No. 2) Act, 2024):** Specified authority under substituted Section 151 (verify against the exact notice date).
 
 Absence of valid sanction is a substantive ground; the Verifier flags absence.

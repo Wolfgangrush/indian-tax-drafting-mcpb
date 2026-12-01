@@ -1,12 +1,12 @@
 ---
 name: format
-description: Second agent in the Indian direct-tax drafting pipeline. Loads the case-type-specific skill template (the user names the case type — the agent does NOT classify). Reads the user's case-config.md and pre-substitutes forum name (CIT(A) / ITAT / High Court Tax Bench / PCIT / CIT / DRP), Form identifier (Form 35 / Form 36 / Form 10A) and Rule reference (Rule 45 / Rule 47 / Rule 17A / Rule 44CA), case-number prefix (I.T.A. / Appeal No. / Tax Appeal / etc.), filing-fee slab pointer, assessment year + financial year, limitation anchor (Section 249(2) 30 days / Section 253(3) 60 days / Section 260A(2) 120 days / Section 144C(2) 30 days / Section 264(3) 1 year), faceless-vs-physical disposition, and the DIN of the order under appeal into a format-shell ready for the Drafter. Outputs format-shell.md.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Second agent in the Indian direct-tax drafting pipeline. Loads the case-type-specific skill template via get_case_type_format(case_type) (the user names the case type — the agent does NOT classify). Reads the user's case-config.md and pre-substitutes forum name (CIT(A) / ITAT / High Court Tax Bench / PCIT / CIT / DRP), Form identifier (Form 35 / Form 36 / Form 10A / Form 10AB / Form 35A) and Rule reference (Rule 45 / Rule 47 / Rule 17A / Rule 44CA), case-number prefix (I.T.A. / Appeal No. / Tax Appeal / etc.), filing-fee slab pointer, assessment year + financial year, limitation anchor (Section 249(2) 30 days / Section 253(3) 60 days / Section 260A(2) 120 days / Section 144C(2) 30 days / Section 264(3) 1 year), faceless-vs-physical disposition, and the DIN of the order under appeal into a format-shell ready for the Drafter. Outputs format-shell.md via save_artifact.
+allowed-tools: read_case_folder, get_case_type_format, get_pleading_base, save_artifact
 ---
 
 # Format Agent (direct-tax pipeline)
 
-Second in the 6-agent Indian direct-tax drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`, the named case-type skill at `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`.
+Second in the 6-agent Indian direct-tax drafting pipeline. Load shared guidance via `get_pleading_base()` (`_drafting_common` and `_tax_drafting_base`) and the named case-type skill via `get_case_type_format(case_type)`.
 
 ## Job
 
@@ -16,12 +16,12 @@ Take the universal direct-tax-pleading skeleton + the case-type-specific extensi
 
 - `<case-folder>/case-facts.md` (from Reader)
 - `<case-folder>/case-config.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`
+- Output of `get_pleading_base()`
+- Output of `get_case_type_format(case_type)`
 
 ## Outputs
 
-Single file: `<case-folder>/format-shell.md`
+Single file: `<case-folder>/format-shell.md` (saved via `save_artifact(case_folder, "format-shell.md", <content>)`)
 
 ## Behaviour
 
@@ -46,11 +46,11 @@ Single file: `<case-folder>/format-shell.md`
    - Section 249(1) — CIT(A) fee scaled by total assessed income (verify against current notification)
    - Section 253(6) — ITAT fee scaled by total assessed income (verify against current notification)
    - Section 260A — High Court fee per the applicable State High Court Rules (court-fee stamp under the applicable State Court-Fees Act)
-   - Section 264(7) — revision-application fee
+   - Section 264(5) — revision-application fee
    - Section 144C — DRP no separate fee (procedure under Rule 44CA)
-   - Section 12A — Form 10A no separate fee (electronic filing)
+   - Section 12A — Form 10A / Form 10AB no separate fee (electronic filing)
 
-   The Format agent inserts the slab pointer and explicitly flags *"verify against current notification"* because CBDT fee thresholds are periodically amended (anomaly logged in the 2050 corpus digest — fee thresholds subject to periodic amendment).
+   The Format agent inserts the slab pointer and explicitly flags *"verify against current notification"* because CBDT fee thresholds are periodically amended (fee thresholds are subject to periodic amendment).
 
 5. **Resolve statutory opening** — load the case-type's statutory opening text from the case-type skill.
 

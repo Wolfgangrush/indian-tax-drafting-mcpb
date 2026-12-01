@@ -33,9 +33,9 @@ We follow a **90-day coordinated disclosure** policy:
 
 | Version       | Supported           |
 |---------------|---------------------|
-| 0.1.6-alpha   | ✅ Yes (current)    |
-| 0.1.5-alpha   | ✅ Yes              |
-| < 0.1.5       | ❌ No               |
+| 0.1.7         | ✅ Yes (current)    |
+| 0.1.6-alpha   | ✅ Yes              |
+| < 0.1.6       | ❌ No               |
 
 Pre-1.0 versions receive security fixes only for the latest two minor releases. After 1.0, a longer-term support window will be published.
 
@@ -43,12 +43,12 @@ Pre-1.0 versions receive security fixes only for the latest two minor releases. 
 
 - Vulnerabilities in Claude Desktop, the MCP protocol, or upstream dependencies — please report those to the respective maintainers.
 - Issues that require physical access to the user's machine.
-- Issues in user-supplied case-folder content (the plugin treats this as trusted input; users are responsible for the content they place there).
+- Prompt injection or malicious content in user-supplied or third-party case-folder documents (the connector wraps extracted document text in untrusted-data delimiters and enforces file-count and size caps, but users remain responsible for reviewing documents they load).
 - Loss of advocate-client privilege if the user passes privileged material into a Claude Desktop conversation (governed by Anthropic's privacy policy, not by this connector).
 
 ## Dependencies
 
-- `mcp[cli]>=1.0.0` — Anthropic's MCP Python SDK
+- `mcp[cli]>=1.0.0,<2` — Anthropic's MCP Python SDK
 - `pandoc` (system-level) — for .docx rendering
 - `pdftotext` (system-level, optional) — for PDF case-file extraction
 

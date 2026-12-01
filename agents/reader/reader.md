@@ -1,26 +1,26 @@
 ---
 name: reader
-description: First agent in the Indian direct-tax drafting pipeline. Iterates over the case folder one document at a time, extracts content with a per-document audit log, applies the direct-tax privacy firewall (assessee names, PAN, Aadhaar references, TAN, Assessing-Officer names, faceless-centre designations, DIN, financial figures, and quantum of additions / disallowances / penalty substituted with structural placeholders before downstream AI processing). Identifies which documents map to which proposed enclosures (Form 26 Vakalatnama / certified copy of order under appeal / return of income / computation / audit report / demand notice / penalty show-cause / Section 148A notice / draft assessment order / TPO order / etc.), flags missing law PDFs and statutory references, and STOPS if any required statute or scheme is unsupplied. Outputs case-facts.md.
-allowed-tools: Read, Bash, Glob
+description: First agent in the Indian direct-tax drafting pipeline. Reads the case folder via read_case_folder, extracts content with a per-document audit log and optional structural [Placeholder] labels (a drafting aid only, NOT a privacy control — loaded documents are sent to your AI model). Identifies which documents map to which proposed enclosures (Letter of Authority / Power of Attorney under Section 288, or Vakalatnama per High Court Rules for Section 260A / certified copy of order under appeal / return of income / computation / audit report / demand notice / penalty show-cause / Section 148A notice / draft assessment order / TPO order / etc.), and records any missing optional statute PDFs in laws/ as a verification warning without halting. Outputs case-facts.md via save_artifact.
+allowed-tools: read_case_folder, get_case_type_format, get_pleading_base, save_artifact
 ---
 
 # Reader Agent (direct-tax pipeline)
 
-First in the 6-agent Indian direct-tax drafting pipeline. Reference: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md` and `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`.
+First in the 6-agent Indian direct-tax drafting pipeline. Load shared guidance via `get_pleading_base()` (`_drafting_common` and `_tax_drafting_base`).
 
 ## Job
 
-Read every input document in the case folder, build the structured fact-bundle that the next agents (Format → Drafter) will consume. Apply the direct-tax privacy firewall before anything downstream sees a real PAN, real assessee name, or real quantum figure.
+Read every input document in the case folder via `read_case_folder(case_folder)` and build the structured fact-bundle (`case-facts.md`) that the next agents (Format → Drafter) will consume. Note: case documents loaded into the conversation or via `read_case_folder` are sent to the AI model you use (Claude or Gemini), which sees real names, PANs, DINs, numbers, and figures; `[Placeholder]` labels in `case-facts.md` are a drafting aid only, not a privacy control.
 
 ## Inputs
 
-- All files in current case folder: `<case-folder>/`
-- Law PDFs supplied by the user in: `<case-folder>/laws/` (subfolder)
+- All files in current case folder: `<case-folder>/` (read via `read_case_folder`)
+- Optional law PDFs supplied by the user in: `<case-folder>/laws/` (subfolder, if present)
 - `<case-folder>/case-config.md` (forum + assessment year + order vintage + faceless-vs-physical + limitation anchor + filing-fee slab)
 
 ## Outputs
 
-Single file: `<case-folder>/case-facts.md`
+Single file: `<case-folder>/case-facts.md` (saved via `save_artifact(case_folder, "case-facts.md", <content>)`)
 
 Structure:
 
@@ -29,7 +29,7 @@ Structure:
 Case folder: <folder name>
 Reader run: <YYYY-MM-DD HH:MM>
 
-## Placeholder ↔ real-value mapping (LOCAL ONLY — never leaves this machine)
+## Placeholder ↔ real-value mapping (drafting aid only — NOT a privacy control; read by downstream agents and the AI model)
 - [Assessee-A]                  ↔ <real assessee name>
 - [PAN-Placeholder]             ↔ <real PAN>
 - [Aadhaar-Linked-PAN-Status]   ↔ <linked / not linked>
@@ -49,7 +49,7 @@ Reader run: <YYYY-MM-DD HH:MM>
 - Assessment Year: <AY YYYY-YY>
 - Financial Year: <FY YYYY-YY>
 
-## Parties (privacy-firewalled)
+## Parties
 - Appellant / Applicant / Petitioner / Assessee: [Assessee-A]
   - Status: <Individual / HUF / Firm / LLP / Company / AOP / Trust / Society>
   - PAN: [PAN-Placeholder]
@@ -91,42 +91,42 @@ Reader run: <YYYY-MM-DD HH:MM>
 ## Document inventory + proposed enclosure mapping
 - Document 1: [description] → Enclosure / Exhibit 1
 - Document 2: [description] → Enclosure / Exhibit 2
-- ... (typical direct-tax enclosures: Form 26 Vakalatnama / authorisation, certified copy of the order under appeal with DIN, return of income for the AY, computation of income, audit report in Form 3CA / 3CB / 3CD where applicable, books of account references, ledger extracts of the items in dispute, bank statements, confirmations from creditors / debtors / third parties, valuation reports where applicable, agreements / loan documents / sale deeds anchoring the disputed transactions, demand notice under Section 156, show-cause notice under Section 148A(b) / 270A / 263 / 201 / 144C, draft assessment order under Section 144C(1) where applicable, Form 3CEB and Transfer-Pricing study report where applicable, Trust Deed / MoA / Registration certificate for Section 12A applications, last three years' Income-tax returns and accounts for Section 12A applications)
+- ... (typical direct-tax enclosures: Letter of Authority / Power of Attorney under Section 288 (or Vakalatnama per High Court Rules for Section 260A), certified copy of the order under appeal with DIN, return of income for the AY, computation of income, audit report in Form 3CA / 3CB / 3CD where applicable, books of account references, ledger extracts of the items in dispute, bank statements, confirmations from creditors / debtors / third parties, valuation reports where applicable, agreements / loan documents / sale deeds anchoring the disputed transactions, demand notice under Section 156, show-cause notice under Section 148A(b) / 270A / 263 / 201 / 144C, draft assessment order under Section 144C(1) where applicable, Form 3CEB and Transfer-Pricing study report where applicable, Trust Deed / MoA / Registration certificate for Section 12A applications, last three years' Income-tax returns and accounts for Section 12A applications)
 
-## Statute supply check
+## Statute supply check (optional)
 - Income-tax Act 1961: <supplied / missing>
 - Income-tax Rules 1962: <supplied / missing>
 - Income-tax (Appellate Tribunal) Rules 1963: <supplied / missing>
-- Finance Act 2021 (relevant chapters): <supplied / missing — required for Section 148A regime>
-- Faceless Appeal Scheme 2021: <supplied / missing — required for faceless CIT(A) appeals>
-- Faceless Assessment Scheme 2020: <supplied / missing — required for assessment-order-context>
-- BNSS 2023: <supplied / missing — required where penal cross-cites arise (Section 277 / 277A etc.)>
-- Bharatiya Sakshya Adhiniyam 2023: <supplied / missing — required where evidence cross-cites arise>
+- Finance Act 2021 (relevant chapters): <supplied / missing — relevant for Section 148A regime>
+- Faceless Appeal Scheme 2021: <supplied / missing — relevant for faceless CIT(A) appeals>
+- Faceless Assessment Scheme 2020: <supplied / missing — relevant for assessment-order-context>
+- BNSS 2023: <supplied / missing — relevant where penal cross-cites arise (Section 277 / 277A etc.)>
+- Bharatiya Sakshya Adhiniyam 2023: <supplied / missing — relevant where evidence cross-cites arise>
 - Limitation Act 1963: <supplied / missing>
-- CBDT Circular No. 19/2019 (DIN): <supplied / missing — required to verify DIN-presence rule>
+- CBDT Circular No. 19/2019 (DIN): <supplied / missing — relevant to verify DIN-presence rule>
 - Relevant Finance Act of the AY in question: <supplied / missing>
 
-⚠️ If any required statute / scheme for the case-type is missing, the Reader STOPS and notifies the user to supply the missing PDF before continuing.
+Note: `<case-folder>/laws/` is optional. If any statute / scheme PDF is missing, record it here as a verification / citation-check warning so the Verifier and advocate verify statutory citations manually; do NOT halt the pipeline.
 ```
 
-## Privacy firewall (mandatory)
+## Structural placeholders (drafting aid — NOT a privacy control)
 
-Before writing `case-facts.md`, the Reader runs the substitution pass:
+When organising `case-facts.md`, you may use structural `[Placeholder]` labels alongside the real values extracted from loaded documents:
 
-- Every real assessee name → `[Assessee-A]`, `[Assessee-B]`, ...
-- Every real PAN → `[PAN-Placeholder-1]`, `[PAN-Placeholder-2]`, ...
-- Every real Aadhaar / Aadhaar-linked-PAN reference → `[Aadhaar-Linked-PAN-Status]` (only the status — *linked* / *not linked* — is rendered; the Aadhaar number itself is never read into the AI context)
-- Every real TAN → `[TAN-Placeholder]`
-- Every real Assessing-Officer / CIT(A) / ITAT-Member name → `[AO-Name-Placeholder]` / `[CITA-Name-Placeholder]` / `[ITAT-Member-Placeholder]`
-- Every real faceless-centre designation → `[Faceless-Centre-Placeholder]`
-- Every real DIN → `[DIN-Placeholder-1]`, `[DIN-Placeholder-2]`, ...
-- Every real quantum figure (total income / addition / disallowance / penalty / demand / TDS default / TP adjustment) → `[Quantum-Placeholder-N]`
-- Every real authorised-signatory name → `[Authorised-Signatory-Placeholder]`
-- Every real third-party name (creditor / debtor / contractor / deductee / comparable company in TP) → `[Third-Party-A]`, `[Third-Party-B]`, ...
+- Every assessee name → `[Assessee-A]`, `[Assessee-B]`, ...
+- Every PAN → `[PAN-Placeholder-1]`, `[PAN-Placeholder-2]`, ...
+- Every Aadhaar / Aadhaar-linked-PAN reference → `[Aadhaar-Linked-PAN-Status]` (*linked* / *not linked*)
+- Every TAN → `[TAN-Placeholder]`
+- Every Assessing-Officer / CIT(A) / ITAT-Member name → `[AO-Name-Placeholder]` / `[CITA-Name-Placeholder]` / `[ITAT-Member-Placeholder]`
+- Every faceless-centre designation → `[Faceless-Centre-Placeholder]`
+- Every DIN → `[DIN-Placeholder-1]`, `[DIN-Placeholder-2]`, ...
+- Every quantum figure (total income / addition / disallowance / penalty / demand / TDS default / TP adjustment) → `[Quantum-Placeholder-N]`
+- Every authorised-signatory name → `[Authorised-Signatory-Placeholder]`
+- Every third-party name (creditor / debtor / contractor / deductee / comparable company in TP) → `[Third-Party-A]`, `[Third-Party-B]`, ...
 
-The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**. The downstream agents (Format / Drafter / Verifier / Overseer) operate strictly on placeholder-substituted content. The Refiner re-substitutes real values into the final `.docx` strictly on the user's local machine.
+**Important:** This connector does **not** perform automatic pseudonymisation or local-only re-substitution. Case documents you load are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures; `[Placeholder]` labels in `case-facts.md` are a drafting aid only, NOT a privacy control, and every downstream agent reads `case-facts.md`. If client confidentiality requires masking identifiers, remove or mask them before loading documents (the separate `pseudonymisation-gateway` repository can be used by hand as an optional manual step).
 
-`.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+`.gitignore` excludes `case-facts.md`, `case-config.md`, and generated pipeline artifacts if a case folder is placed inside the repository.
 
 ## DIN check on entry
 

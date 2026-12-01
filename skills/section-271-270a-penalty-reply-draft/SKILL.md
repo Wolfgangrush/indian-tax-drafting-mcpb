@@ -1,13 +1,13 @@
 ---
 name: section-271-270a-penalty-reply-draft
 description: Draft a reply to a penalty show-cause notice under Section 270A (under-reporting and misreporting of income — applies AY 2017-18 onwards) or Section 271(1)(c) (legacy concealment / inaccurate particulars — applies AYs up to and including 2016-17). For an assessee in receipt of a penalty show-cause notice under Section 274 read with Section 270A or Section 271(1)(c). Encodes the Section 270A two-tier framework (under-reporting at 50% of tax / misreporting at 200% of tax), the Section 270AA immunity election regime, the Section 271(1)(c) Explanation 1 burden-shift framework, the Section 274 opportunity-of-hearing discipline, the Section 275 limitation-for-penalty-order framework, the Reliance Petroproducts incorrect-claim doctrine, the T. Ashok Pai strict-construction-of-penal-provisions doctrine, the Samson Perinchery limb-specification discipline, and the Faceless Penalty Scheme 2021. Auto-fires on "draft Section 270A penalty reply", "draft penalty reply Section 271(1)(c)", "draft Section 274 reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Section 270A / Section 271(1)(c) Penalty Reply Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -44,7 +44,7 @@ mandatory_enclosures:
   - copy_of_form_68_immunity_election_under_section_270aa_where_filed
   - challan_evidencing_payment_of_tax_and_interest_under_section_156
   - copies_of_relevant_judicial_authorities_pdfs_relied_upon
-  - form_26_vakalatnama_or_letter_of_authority
+  - letter_of_authority_or_power_of_attorney_under_section_288
 accompanying_applications:
   - "Where Section 270AA immunity election made — Form 68 filed within one month from the end of the month of receipt of the assessment order"
   - "Application for personal hearing — included in the prayer above"

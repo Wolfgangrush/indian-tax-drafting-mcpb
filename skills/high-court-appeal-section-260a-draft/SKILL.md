@@ -1,13 +1,13 @@
 ---
 name: high-court-appeal-section-260a-draft
 description: Draft an appeal to the High Court on a substantial question of law under Section 260A of the Income-tax Act 1961. For an assessee or the Department aggrieved by an order of the Income-tax Appellate Tribunal where a substantial question of law arises within the Sir Chunilal V. Mehta / Santosh Hazari / Hero Vinoth framework. Encodes the Section 260A statutory framework, the Section 260B two-judge-bench composition, the substantial-question-of-law gateway, the Section 261 Supreme Court onward route, the relevant State High Court Tax Bench Rules, and the limitation under Section 260A(2) read with Section 260A(2A) condonation. Auto-fires on "draft Section 260A appeal", "draft High Court tax appeal", "draft High Court appeal from ITAT", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # High Court Appeal under Section 260A Draft Skill
 
-Extends: `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`
-Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
+Extends: `_tax_drafting_base` (loaded via `get_pleading_base()`)
+Common rules: `_drafting_common` (loaded via `get_pleading_base()`)
 
 ## Case-type metadata
 
@@ -45,7 +45,7 @@ mandatory_enclosures:
   - form_36_filed_before_itat
   - grounds_of_appeal_before_itat
   - return_of_income_and_computation_for_the_ay
-  - form_26_vakalatnama
+  - vakalatnama_per_high_court_rules
   - court_fee_per_state_high_court_rules
 accompanying_applications:
   - "Application for stay of demand pendente lite — typically Section 220(6) refused / Section 254(2A) order needs to continue / fresh stay sought from the High Court"

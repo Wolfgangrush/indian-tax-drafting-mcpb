@@ -1,20 +1,21 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 direct-tax drafting skills. Holds the anti-pollution rules, the direct-tax privacy firewall protocol (assessee names + PAN + Aadhaar references + TAN + AO names + DIN + quantum figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (Income-tax Act 1961 / Income-tax Rules 1962 / Income-tax (Appellate Tribunal) Rules 1963 / Finance Act 2021 reassessment overhaul (Section 148A) / Section 12AB post-2020 registration regime / Section 270A AY-2017-18-onwards penalty regime / Faceless Appeal Scheme 2021 / Faceless Assessment Scheme 2020 / BNSS / BSA penal cross-cites), the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A / Rule 17A, Form 35A / Rule 44CA), the limitation map (Section 249(2) 30d CIT(A) / Section 253(3) 60d ITAT / Section 260A(2) 120d HC / Section 144C(2) 30d DRP / Section 264(3) 1yr revision), the DIN-presence discipline (CBDT Circular No. 19/2019), the PAN-format discipline, the AY-vs-FY discipline, and the faceless-vs-physical jurisdiction discipline. NOT invoked directly — referenced from every case-type skill in this plugin.
-allowed-tools: Read
+description: Shared reference for all 10 direct-tax drafting skills. Holds the anti-pollution rules, the drafting-placeholder protocol ([Placeholder] labels in case-facts.md are a drafting aid only, NOT a privacy control; loaded documents are sent to your AI model), the AI-style-marker blacklist, citation discipline, statutory currency rules (Income-tax Act 1961 / Income-tax Rules 1962 / Income-tax (Appellate Tribunal) Rules 1963 / Finance Act 2021 & Finance (No. 2) Act 2024 reassessment regimes (Section 148A / 149) / Section 12AB post-2020 registration regime / Section 270A AY-2017-18-onwards penalty regime / Faceless Appeal Scheme 2021 / Faceless Assessment Scheme 2020 / BNSS / BSA penal cross-cites), the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A & Form 10AB / Rule 17A, Form 35A / Rule 44CA), the limitation map (Section 249(2) 30d CIT(A) / Section 253(3) 60d ITAT / Section 260A(2) 120d HC / Section 144C(2) 30d DRP / Section 264(3) 1yr revision), the DIN-presence discipline (CBDT Circular No. 19/2019), the PAN-format discipline, the AY-vs-FY discipline, and the faceless-vs-physical jurisdiction discipline. NOT invoked directly — loaded via get_pleading_base().
+allowed-tools: get_pleading_base, read_case_folder
 ---
 
 # `_drafting_common` — shared direct-tax drafting infrastructure
 
-## Privacy firewall
+## Confidentiality and drafting placeholders (NOT a privacy control)
 
-Direct-tax pleadings routinely contain highly sensitive material — KYC data of the assessee, PAN, Aadhaar-linked-PAN status, TAN, complete financial figures (total income / income from each head / additions and disallowances / penalty quantum / demand under Section 156 / TDS-default quantum / TP-adjustment quantum), DIN of the order under appeal, AO identity and designation, faceless-centre designation, audit-report references, transfer-pricing data, deductee particulars. Section 138 of the Income-tax Act 1961 protects taxpayer-specific information at the Department's end; the plugin's discipline mirrors this:
+Direct-tax pleadings routinely contain sensitive material — KYC data of the assessee, PAN, Aadhaar-linked-PAN status, TAN, financial figures (total income / income from each head / additions and disallowances / penalty quantum / demand under Section 156 / TDS-default quantum / TP-adjustment quantum), DIN of the order under appeal, AO identity and designation, faceless-centre designation, audit-report references, transfer-pricing data, and deductee particulars.
 
-1. **Reader** substitutes every assessee name, every PAN, every Aadhaar reference, every TAN, every AO name, every DIN, every quantum figure, and every authorised-signatory name with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw PANs or raw financial figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+**Important disclosure:** This connector does **not** perform automatic pseudonymisation, does **not** run a three-layer privacy firewall, and does **not** perform local-only re-substitution:
+
+1. Case documents you load into the conversation or via `read_case_folder` are sent to the AI model you use (Claude or Gemini), and the model sees real names, PANs, DINs, numbers, and figures.
+2. Any `[Placeholder]` labels in `case-facts.md` are a **drafting aid only, NOT a privacy control** (all agents read `case-facts.md`).
+3. If confidentiality requires masking client identifiers, remove or mask them before loading documents (you may optionally use the separate `pseudonymisation-gateway` repository by hand as a manual step).
+4. `.gitignore` excludes `case-facts.md`, `case-config.md`, and generated pipeline artifacts if a case folder is placed inside the repository.
 
 ## AI-style-marker blacklist
 
@@ -69,7 +70,7 @@ Dual-citation is acceptable in any transitional pleading.
 | CIT(A) appeal | Form 35 | Rule 45 of the Income-tax Rules 1962 |
 | ITAT appeal | Form 36 | Rule 47(1) of the Income-tax Rules 1962 |
 | ITAT cross-objection | Form 36A | Rule 47(2) of the Income-tax Rules 1962 |
-| Section 12A registration | Form 10A | Rule 17A of the Income-tax Rules 1962 |
+| Section 12A / 12AB registration | Form 10A (provisional / migration) / Form 10AB (conversion under Section 12AB(1)(b) / renewal) | Rule 17A of the Income-tax Rules 1962 |
 | Section 80G renewal | Form 10G | Rule 11AA |
 | DRP objection | Form 35A | Rule 44CA of the Income-tax Rules 1962 |
 | Section 197 lower-deduction-of-TDS certificate application | Form 13 | Rule 28 |
@@ -139,11 +140,11 @@ The Drafter resolves the faceless-vs-physical disposition from `case-config.md` 
 | Form 35 CIT(A) appeal | Section 249(1) | Scaled by total assessed income; verify against current notification |
 | Form 36 ITAT appeal | Section 253(6) | Scaled by total assessed income; verify against current notification |
 | Section 260A HC appeal | State High Court (Tax Bench) Rules | Ad valorem under State Court-Fees Act |
-| Section 264 revision application | Section 264(7) | Fixed fee per current notification |
-| Section 12A Form 10A | Income-tax Rules 1962 | No separate fee (electronic filing on Income-tax portal) |
+| Section 264 revision application | Section 264(5) | Fixed fee per current notification |
+| Section 12A Form 10A / Form 10AB | Income-tax Rules 1962 | No separate fee (electronic filing on Income-tax portal) |
 | DRP Form 35A | Section 144C | No separate fee |
 
-**Anomaly flag (per the 2050 corpus digest):** fee thresholds in Section 249(1) and Section 253(6) are subject to periodic amendment in the Finance Act. The Verifier always flags fee figures with *"verify against current notification"*.
+**Anomaly flag:** fee thresholds in Section 249(1) and Section 253(6) are subject to periodic amendment in the Finance Act. The Verifier always flags fee figures with *"verify against current notification"*.
 
 ## Faceless Schemes — public references
 

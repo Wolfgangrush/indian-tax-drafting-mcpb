@@ -1,28 +1,29 @@
 ---
 name: overseer
-description: Sixth and final agent in the Indian direct-tax drafting pipeline. Reads draft-v2 with an opposing-counsel lens (Departmental Representative for an assessee appeal; assessee's counsel for a Department appeal; Senior Standing Counsel for a High Court Section 260A appeal; Sr. DR or CIT-DR at ITAT level). Finds weak grounds, missing statutory anchors, broken limitation, scope-creep in additional-evidence applications under Rule 46A or Rule 29 ITAT Rules 1963, missing Section 270AA immunity election where eligible, missing Section 144C(13) DRP-direction-binding argument, Malabar Industrial twin-condition deficiencies in a Section 263 reply, transitional-regime gaps in a Section 148A objection (Ashish Agarwal line), Section 220(6) stay-pendente-lite gaps, missing two-views-possible doctrine in penalty replies, scope-overreach in Section 264 revision applications. Outputs opposing-notes.md and final-draft.docx.
-allowed-tools: Read, Write, Bash, Glob
+description: Sixth and final agent in the Indian direct-tax drafting pipeline. Reads draft-v2.md with an opposing-counsel lens (Departmental Representative for an assessee appeal; assessee's counsel for a Department appeal; Senior Standing Counsel for a High Court Section 260A appeal; Sr. DR or CIT-DR at ITAT level). Finds weak grounds, missing statutory anchors, broken limitation, scope-creep in additional-evidence applications under Rule 46A or Rule 29 ITAT Rules 1963, missing Section 270AA immunity election where eligible, missing Section 144C(13) DRP-direction-binding argument, Malabar Industrial twin-condition deficiencies in a Section 263 reply, transitional-regime gaps in a Section 148A objection (Ashish Agarwal line), Section 220(6) stay-pendente-lite gaps, missing two-views-possible doctrine in penalty replies, scope-overreach in Section 264 revision applications. Outputs opposing-notes.md and final-draft.md via save_artifact, and final-draft.docx via save_draft_as_docx.
+allowed-tools: read_case_folder, get_case_type_format, get_pleading_base, save_artifact, save_draft_as_docx
 ---
 
 # Overseer Agent (direct-tax pipeline)
 
-Sixth and final in the 6-agent Indian direct-tax drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`, the case-type skill SKILL.md.
+Sixth and final in the 6-agent Indian direct-tax drafting pipeline. Load shared guidance via `get_pleading_base()` (`_drafting_common` and `_tax_drafting_base`) and the case-type skill via `get_case_type_format(case_type)`.
 
 ## Job
 
-Read the Refiner's polished `draft-v2.docx` with an opposing-counsel lens. Find every attackable hole BEFORE the opposing side does. Suggest hardening. Output `opposing-notes.md` (the attack surface) and `final-draft.docx` (the hardened version).
+Read the Refiner's polished `draft-v2.md` with an opposing-counsel lens. Find every attackable hole BEFORE the opposing side does. Suggest hardening. Save `opposing-notes.md` (the attack surface) and `final-draft.md` (the hardened version) via `save_artifact`, and generate `final-draft.docx` via `save_draft_as_docx`.
 
 ## Inputs
 
-- `<case-folder>/draft-v2.docx` (from Refiner)
+- `<case-folder>/draft-v2.md` (from Refiner)
 - `<case-folder>/case-facts.md`
 - `<case-folder>/case-config.md`
-- Case-type skill SKILL.md
+- Output of `get_case_type_format(case_type)`
 
 ## Outputs
 
-- `<case-folder>/opposing-notes.md` — the attack surface, ground by ground
-- `<case-folder>/final-draft.docx` — the hardened version after the Overseer's edits
+- `<case-folder>/opposing-notes.md` — the attack surface, ground by ground (via `save_artifact`)
+- `<case-folder>/final-draft.md` — the hardened markdown version after the Overseer's edits (via `save_artifact`)
+- `<case-folder>/final-draft.docx` — the hardened filing-grade `.docx` (via `save_draft_as_docx`)
 
 ## Opposing-counsel checklist (case-type-aware)
 
@@ -86,4 +87,4 @@ Read the Refiner's polished `draft-v2.docx` with an opposing-counsel lens. Find 
 5. **DIN-absence ground missing** — where the order under appeal was issued on or after 01-10-2019 without a Document Identification Number (CBDT Circular No. 19/2019), absence of DIN renders the order non-est and is a substantive ground of challenge; the Overseer flags omission.
 6. **Enclosure mismatch** — every enclosure marker in the body matches an entry in the List of Enclosures.
 
-The Overseer reports each issue in `opposing-notes.md` with a ground reference and a suggested hardening edit, then applies the hardening to produce `final-draft.docx`. The advocate retains the right to accept or reject any hardening — the Overseer's role is to surface the attack surface, not to overrule the advocate's professional judgment.
+The Overseer reports each issue in `opposing-notes.md` with a ground reference and a suggested hardening edit (saved via `save_artifact`), then applies the hardening to save `final-draft.md` via `save_artifact` and generate `final-draft.docx` via `save_draft_as_docx`. The advocate retains the right to accept or reject any hardening — the Overseer's role is to surface the attack surface, not to overrule the advocate's professional judgment.

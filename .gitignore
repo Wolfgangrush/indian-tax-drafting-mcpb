@@ -22,10 +22,22 @@ ehthumbs.db
 *.bak-v*
 server/main.py.bak-*
 
-# Test case folders (should never be in repo)
+# Test case folders and generated pipeline artifacts (should never be in repo)
 inputs/
+laws/
 *-bench-config-*/
 *-state-config-*/
+case-config.md
+case-facts.md
+format-shell.md
+draft-v1.md
+draft-v1.docx
+verification-report.md
+draft-v2.md
+draft-v2.docx
+opposing-notes.md
+final-draft.md
+final-draft.docx
 
 # Local-only secrets (defence in depth — no secrets expected here)
 .env

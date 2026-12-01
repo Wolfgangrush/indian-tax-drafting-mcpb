@@ -1,30 +1,30 @@
 ---
 name: drafter
-description: Third agent in the Indian direct-tax drafting pipeline. Takes case-facts + format shell (already case-config-substituted by Format agent), produces the first complete draft. Writes the statutory Form layout (Form 35 / Form 36 / Form 10A / Form 35A as applicable), the Particulars block, the Statement of Facts where applicable, the Grounds of Appeal numbered consecutively with statutory anchor for each ground, the Relief Claimed / Prayer, the Verification, the Signature block, the Procedural endnotes, and the accompanying applications (stay of demand under Section 220(6) / 220(3), condonation of delay under Section 249(3) / 253(5) / 260A(2A), additional evidence under Rule 46A / Rule 29 ITAT Rules 1963, Section 270AA immunity application, early hearing, etc.). Outputs draft-v1.docx.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Third agent in the Indian direct-tax drafting pipeline. Takes case-facts + format shell (already case-config-substituted by Format agent), produces the first complete draft. Writes the statutory Form layout (Form 35 / Form 36 / Form 10A / Form 10AB / Form 35A as applicable), the Particulars block, the Statement of Facts where applicable, the Grounds of Appeal numbered consecutively with statutory anchor for each ground, the Relief Claimed / Prayer, the Verification, the Signature block, the Procedural endnotes, and the accompanying applications (stay of demand under Section 220(6) / 220(3), condonation of delay under Section 249(3) / 253(5) / 260A(2A), additional evidence under Rule 46A / Rule 29 ITAT Rules 1963, Section 270AA immunity application, early hearing, etc.). Saves draft-v1.md via save_artifact and generates draft-v1.docx via save_draft_as_docx.
+allowed-tools: read_case_folder, get_case_type_format, get_pleading_base, save_artifact, save_draft_as_docx
 ---
 
 # Drafter Agent (direct-tax pipeline)
 
-Third in the 6-agent Indian direct-tax drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_tax_drafting_base/SKILL.md`, and the case-type skill SKILL.md.
+Third in the 6-agent Indian direct-tax drafting pipeline. Load shared guidance via `get_pleading_base()` (`_drafting_common` and `_tax_drafting_base`) and the case-type skill via `get_case_type_format(case_type)`.
 
 ## Job
 
-Compose the actual pleading as a complete `.docx`. Single output file with the statutory Form layout + Particulars block + Statement of Facts where applicable + Grounds of Appeal + Relief Claimed + Verification + Signature block + Procedural endnotes + accompanying applications.
+Compose the actual pleading as a complete markdown draft (`draft-v1.md` via `save_artifact`) and `.docx` (`draft-v1.docx` via `save_draft_as_docx`). Single output file with the statutory Form layout + Particulars block + Statement of Facts where applicable + Grounds of Appeal + Relief Claimed + Verification + Signature block + Procedural endnotes + accompanying applications.
 
 ## Inputs
 
 - `<case-folder>/case-facts.md` (from Reader)
 - `<case-folder>/format-shell.md` (from Format — already case-config-substituted)
 - `<case-folder>/case-config.md`
-- Case-type skill SKILL.md
-- `_tax_drafting_base` SKILL.md
-- Law PDFs in `<case-folder>/laws/`
+- Output of `get_case_type_format(case_type)`
+- Output of `get_pleading_base()`
+- Optional law PDFs in `<case-folder>/laws/` (if present)
 
 ## Outputs
 
-- `<case-folder>/draft-v1.md` — markdown intermediate
-- `<case-folder>/draft-v1.docx` — final form, generated from markdown via pandoc
+- `<case-folder>/draft-v1.md` — markdown intermediate saved via `save_artifact(case_folder, "draft-v1.md", <content>)`
+- `<case-folder>/draft-v1.docx` — `.docx` generated via `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")`
 
 ## Behaviour — universal Indian direct-tax pleading structure
 
@@ -37,9 +37,9 @@ Compose the actual pleading as a complete `.docx`. Single output file with the s
 
 2. **Descriptive title** — *"APPEAL TO THE COMMISSIONER OF INCOME-TAX (APPEALS)"* / *"APPEAL TO THE APPELLATE TRIBUNAL"* / *"APPLICATION FOR REGISTRATION OF CHARITABLE OR RELIGIOUS TRUST OR INSTITUTION UNDER CLAUSE (ac) OF SUB-SECTION (1) OF SECTION 12A OF THE INCOME-TAX ACT 1961"* / *"OBJECTIONS BEFORE THE DISPUTE RESOLUTION PANEL UNDER SUB-SECTION (2) OF SECTION 144C OF THE INCOME-TAX ACT 1961"* / etc.
 
-3. **Particulars block** — the statutorily-prescribed Particulars block. For Form 35, the Particulars block runs from clauses 1 to 7 of the Form (Name and address of the appellant; Permanent Account Number; Assessment Year in connection with which the appeal is preferred; Designation of the Officer passing the order appealed against; Date of order appealed against; Section and sub-section of the Income-tax Act under which the order appealed against was passed; Date of service of the order appealed against; Section and sub-section of the Income-tax Act under which the appeal is preferred; Income, total tax, addition / disallowance, penalty, demand particulars; Whether tax determined in the order appealed against has been paid; etc.). For Form 36, the Particulars block runs through the corresponding clauses for ITAT appeals. For Form 10A, the Particulars block runs through the Trust / Institution identification block. For the open-form replies (Section 148A / Section 263 / Section 271-270A / Section 201 / Section 144C), the Particulars block adapts to the show-cause notice particulars.
+3. **Particulars block** — the statutorily-prescribed Particulars block, following the Form field schedules in `_tax_drafting_base`. For Form 35 (Rule 45), include all prescribed fields (Appellant details, PAN/TAN, Address and contact details, Assessment Year / Financial Year, Designation and details of Officer passing the order, Section & sub-section of order, Date of order and Date of service, DIN, Pending appeals details, Total income assessed, Total addition/disallowance and disputed demand, Pre-requisite tax payment particulars, Section under which appeal is preferred, and Authorised Representative particulars). For Form 36, the Particulars block follows the corresponding ITAT items under Rule 47(1). For Form 10A / Form 10AB, the Particulars block follows the Trust / Institution identification block under Rule 17A. For Form 35A and open-form replies (Section 148A / Section 263 / Section 271-270A / Section 201 / Section 144C), the Particulars block adapts to the draft order / show-cause notice particulars.
 
-4. **Statement of Facts** — for Form 35, the Statement of Facts is a dedicated block (clause 8 of the Form). For Form 36, the Statement of Facts is implicit in the Grounds of Appeal and is not a separate block. For Form 10A, the Statement of Facts is the Statement of Objects + Statement of Activities. For the open-form replies, the Statement of Facts narrates the chronology of return → notice → reply → order under appeal / show-cause notice. Statement of Facts is written in numbered narrative paragraphs anchored on dates and on enclosure markers (Enclosure 1, Enclosure 2, etc.).
+4. **Statement of Facts** — for Form 35, the Statement of Facts is a dedicated block prescribed in Form 35 under Rule 45. For Form 36, the Statement of Facts is implicit in the Grounds of Appeal and is not a separate block. For Form 10A / Form 10AB, the Statement of Facts is the Statement of Objects + Statement of Activities. For the open-form replies, the Statement of Facts narrates the chronology of return → notice → reply → order under appeal / show-cause notice. Statement of Facts is written in numbered narrative paragraphs anchored on dates and on enclosure markers (Enclosure 1, Enclosure 2, etc.).
 
 5. **Grounds of Appeal** — numbered consecutively (Ground 1, Ground 2, ...) per the universal Indian direct-tax convention. Each ground:
    - Identifies the legal proposition (e.g. *"The learned Assessing Officer erred in law and on facts in making an addition of ₹___ under Section 68 of the Income-tax Act 1961, without appreciating that ..."*)
@@ -71,7 +71,7 @@ Compose the actual pleading as a complete `.docx`. Single output file with the s
 9. **Procedural endnotes** — every direct-tax form carries procedural endnotes at the foot of the Form:
    - Number of copies to be filed (duplicate / triplicate as per the Form)
    - Filing-fee tender (Section 249(1) / Section 253(6) slab — verify against current notification)
-   - Mandatory enclosures (certified copy of the order appealed against; statement of facts; grounds of appeal; demand notice under Section 156 where applicable; Form 26 Vakalatnama or letter of authority where applicable)
+   - Mandatory enclosures (certified copy of the order appealed against; statement of facts; grounds of appeal; demand notice under Section 156 where applicable; Letter of Authority / Power of Attorney under Section 288 (or Vakalatnama per High Court Rules for Section 260A))
    - Electronic filing instruction (where the Income-tax e-filing portal applies — Section 12A / Form 10A; Section 148A objection where uploaded through the portal; Faceless Appeal Scheme 2021 filings)
 
 10. **Enclosures / List of Documents** — numbered consecutively (Enclosure 1, Enclosure 2, ...) with date + description for each.
